@@ -1,0 +1,756 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LACUNA — Contemporary Art Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0a0a0a;--bone:#f0ece4;--chalk:#faf9f6;--ash:#9a9288;--ember:#c8440a;--white:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;background:var(--chalk);color:var(--ink);overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+.cur{position:fixed;width:8px;height:8px;background:var(--ink);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s}
+.cur-ring{position:fixed;width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.25;transition:width .25s ease-out,height .25s ease-out}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 60px;display:flex;align-items:center;justify-content:space-between;mix-blend-mode:multiply}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:.3em;color:var(--ink);text-decoration:none}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink);text-decoration:none;opacity:.45;transition:opacity .3s}
+.nav-links a:hover{opacity:1}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.hamburger span{display:block;width:22px;height:1px;background:var(--ink);transition:transform .3s,opacity .3s}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.mob-menu{position:fixed;inset:0;background:var(--ink);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.mob-menu.open{opacity:1;visibility:visible}
+.mob-menu a{font-family:'Playfair Display',serif;font-size:38px;font-weight:400;color:white;text-decoration:none;opacity:.6;transition:opacity .3s,color .3s}
+.mob-menu a:hover{opacity:1;color:var(--ember)}
+
+/* ── 1. HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.hero-left{background:var(--ink);clip-path:polygon(0 0,100% 0,88% 100%,0 100%);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:100px 100px 80px 60px;z-index:2}
+.hero-bg-art{position:absolute;inset:0;overflow:hidden;opacity:.12;pointer-events:none}
+.hero-bg-art svg{width:100%;height:100%}
+.hero-eyebrow{font-size:9px;letter-spacing:.55em;text-transform:uppercase;color:var(--ember);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--ember)}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(48px,5.5vw,82px);font-weight:400;line-height:.93;color:white;letter-spacing:-.02em;margin-bottom:36px}
+.hero-h1 em{font-style:italic}
+.hero-meta{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ash);margin-bottom:56px}
+.hero-cta{display:inline-flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:white;text-decoration:none;padding:16px 36px;border:1px solid rgba(255,255,255,.2);width:fit-content;position:relative;overflow:hidden;transition:border-color .3s}
+.hero-cta::before{content:'';position:absolute;inset:0;background:var(--ember);transform:scaleX(0);transform-origin:left;transition:transform .4s ease;z-index:-1}
+.hero-cta:hover{border-color:var(--ember)}
+.hero-cta:hover::before{transform:scaleX(1)}
+
+.hero-right{position:relative;overflow:hidden}
+.hero-right-fill{position:absolute;inset:0}
+.hero-right-fill svg{width:100%;height:100%;display:block}
+.hero-right-overlay{position:absolute;inset:0;background:linear-gradient(to right,var(--ink) 0%,transparent 20%)}
+
+/* Floating frames on hero right */
+.hf{position:absolute;overflow:hidden;background:var(--ink)}
+.hf svg{width:100%;height:100%;display:block}
+.hf1{width:200px;height:255px;top:15%;right:10%;clip-path:polygon(8% 0%,100% 4%,95% 92%,0% 100%);animation:floatA 9s ease-in-out infinite}
+.hf2{width:130px;height:162px;bottom:18%;right:32%;clip-path:polygon(0% 6%,94% 0%,100% 90%,5% 100%);animation:floatB 11s ease-in-out infinite}
+.hf3{width:72px;height:72px;top:25%;left:8%;clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);background:var(--ember);animation:floatC 13s ease-in-out infinite}
+@keyframes floatA{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-14px) rotate(.5deg)}}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(.8deg)}50%{transform:translateY(-10px) rotate(-.3deg)}}
+@keyframes floatC{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(10deg)}}
+
+/* Marquee inside hero bottom */
+.hero-marquee{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);padding:16px 0;overflow:hidden;z-index:10}
+.mq-track{display:flex;gap:56px;white-space:nowrap;animation:marquee 22s linear infinite}
+.mq-item{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:rgba(255,255,255,.5);flex-shrink:0}
+.mq-sep{color:var(--ember)!important;font-style:normal!important}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── 2. ABOUT + ESSAY ── */
+.about{background:var(--bone);display:grid;grid-template-columns:1fr 1.6fr;min-height:70vh;position:relative;overflow:hidden}
+.about::after{content:'';position:absolute;bottom:-80px;right:-80px;width:280px;height:280px;background:var(--ember);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);opacity:.06;pointer-events:none}
+.about-left{padding:100px 60px 80px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(0,0,0,.07)}
+.about-label{font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:var(--ash)}
+.about-left h2{font-family:'Playfair Display',serif;font-size:clamp(34px,3.5vw,50px);font-weight:400;line-height:1.1;margin-top:32px}
+.about-left h2 em{font-style:italic;color:var(--ember)}
+.about-stat-row{display:flex;gap:48px;margin-top:auto;padding-top:48px;border-top:1px solid rgba(0,0,0,.08)}
+.stat-n{font-family:'Playfair Display',serif;font-size:44px;font-weight:400;color:var(--ember);display:block;line-height:1}
+.stat-l{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ash);margin-top:6px;display:block}
+.about-right{padding:100px 80px 80px 60px;display:flex;flex-direction:column;justify-content:center}
+.essay-pull{font-family:'Playfair Display',serif;font-size:clamp(20px,2vw,28px);font-style:italic;font-weight:400;line-height:1.5;color:var(--ink);margin-bottom:36px;padding-left:24px;border-left:2px solid var(--ember)}
+.essay-body{font-size:14px;line-height:1.95;color:#6a6460;font-weight:300;max-width:520px}
+.essay-body p+p{margin-top:20px}
+
+/* ── 3. EXHIBITIONS + ARCHIVE ── */
+.exhibitions{padding:120px 60px 0;background:var(--chalk)}
+.sec-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:64px}
+.sec-header h2{font-family:'Playfair Display',serif;font-size:clamp(28px,3vw,42px);font-weight:400}
+.sec-header a{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--ink);text-decoration:none;opacity:.35;transition:opacity .3s}
+.sec-header a:hover{opacity:1}
+
+.exh-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:460px 320px;gap:3px}
+.exh-card{position:relative;overflow:hidden;background:var(--ink);cursor:none}
+.exh-card:nth-child(1){grid-row:span 2;clip-path:polygon(0 0,100% 0,100% 96%,4% 100%)}
+.exh-card:nth-child(2){clip-path:polygon(0 0,100% 2%,98% 100%,0 100%)}
+.exh-card:nth-child(3){clip-path:polygon(2% 0,100% 0,100% 100%,0 98%)}
+.exh-card:nth-child(4){clip-path:polygon(0 2%,100% 0,100% 100%,0 100%)}
+.exh-card:nth-child(5){clip-path:polygon(0 0,98% 2%,100% 100%,0 100%)}
+.exh-art{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .9s ease,opacity .5s;opacity:.88}
+.exh-card:hover .exh-art{transform:scale(1.06);opacity:.6}
+.exh-info{position:absolute;bottom:0;left:0;right:0;padding:28px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:white;transform:translateY(6px);transition:transform .4s}
+.exh-card:hover .exh-info{transform:translateY(0)}
+.exh-tag{font-size:8px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember);margin-bottom:7px}
+.exh-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:3px}
+.exh-card:nth-child(1) .exh-name{font-size:30px}
+.exh-artist{font-size:11px;opacity:.5;margin-top:6px;letter-spacing:.05em}
+
+/* Archive strip — flows straight out of grid */
+.archive-strip{background:var(--ink);padding:0 60px;overflow:hidden}
+.archive-inner{display:flex;border-top:1px solid rgba(255,255,255,.06)}
+.archive-item{flex:1;padding:48px 32px;border-right:1px solid rgba(255,255,255,.06);transition:background .3s;cursor:none}
+.archive-item:last-child{border-right:none}
+.archive-item:hover{background:rgba(255,255,255,.03)}
+.arc-year{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember);margin-bottom:12px}
+.arc-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;color:white;margin-bottom:6px}
+.arc-artist{font-size:11px;color:var(--ash);opacity:.6}
+
+/* ── 4. OPENING + ARTIST TALKS ── */
+.opening{background:var(--ink);color:white;display:grid;grid-template-columns:1fr 1fr;min-height:90vh;position:relative;overflow:hidden}
+.opening::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 60%,rgba(200,68,10,.1) 0%,transparent 65%);pointer-events:none}
+.open-big-num{position:absolute;top:-20px;left:40px;font-family:'Playfair Display',serif;font-size:260px;font-weight:700;color:white;opacity:.025;pointer-events:none;user-select:none;line-height:1}
+.open-visual{position:relative;display:flex;align-items:center;justify-content:center;padding:80px}
+.open-frame{width:100%;max-width:360px;aspect-ratio:3/4;clip-path:polygon(6% 0%,100% 2%,96% 94%,0% 100%);overflow:hidden;position:relative}
+.open-frame svg{width:100%;height:100%;display:block}
+.open-content{padding:80px 80px 80px 40px;display:flex;flex-direction:column;justify-content:center}
+.open-label{font-size:9px;letter-spacing:.55em;text-transform:uppercase;color:var(--ember);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.open-label::before{content:'';display:block;width:28px;height:1px;background:var(--ember)}
+.open-title{font-family:'Playfair Display',serif;font-size:clamp(34px,3.5vw,54px);font-weight:400;line-height:1.1;margin-bottom:10px}
+.open-title em{font-style:italic}
+.open-sub{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;color:var(--ash);margin-bottom:44px}
+.open-details{display:flex;flex-direction:column;gap:16px;margin-bottom:48px;padding-top:36px;border-top:1px solid rgba(255,255,255,.08)}
+.detail{display:flex;gap:24px;align-items:baseline}
+.dk{font-size:8px;letter-spacing:.4em;text-transform:uppercase;color:var(--ash);opacity:.45;width:76px;flex-shrink:0}
+.dv{font-size:13px;color:white;line-height:1.6}
+.rsvp{display:inline-flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:var(--chalk);padding:17px 44px;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);transition:background .3s,color .3s;margin-bottom:60px}
+.rsvp:hover{background:var(--ember);color:white}
+
+/* Talks sub-section inside opening */
+.talks-strip{border-top:1px solid rgba(255,255,255,.08);padding-top:40px;grid-column:span 2;padding:40px 80px 80px}
+.talks-label{font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:var(--ember);margin-bottom:28px}
+.talks-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06)}
+.talk{background:var(--ink);padding:32px 28px;transition:background .3s}
+.talk:hover{background:#141414}
+.talk-date{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--ember);margin-bottom:10px}
+.talk-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;color:white;margin-bottom:6px}
+.talk-who{font-size:11px;color:var(--ash);opacity:.55}
+
+/* ── 5. ARTISTS + VIDEO BREAK ── */
+.artists{padding:120px 60px 0;background:var(--bone)}
+.artists-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:64px}
+.artist-card{background:var(--chalk);padding:48px 32px;position:relative;overflow:hidden;cursor:none;transition:background .4s}
+.artist-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ember);transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
+.artist-card:hover{background:white}
+.artist-card:hover::after{transform:scaleX(1)}
+.ap{width:68px;height:68px;margin-bottom:22px;clip-path:polygon(8% 0%,100% 4%,94% 92%,0% 100%);overflow:hidden}
+.ap svg{width:100%;height:100%;display:block}
+.artist-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;margin-bottom:5px}
+.artist-med{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ash);margin-bottom:14px}
+.artist-bio{font-size:12px;line-height:1.8;color:#7a7570;font-weight:300}
+
+/* Video interlude — sits between artists and press */
+.video-break{background:var(--ink);position:relative;overflow:hidden;min-height:420px;display:flex;align-items:center;justify-content:center;cursor:none}
+.video-bg{position:absolute;inset:0;opacity:.3}
+.video-bg svg{width:100%;height:100%;display:block}
+.video-content{position:relative;z-index:2;text-align:center;padding:80px 40px}
+.video-label{font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:var(--ember);margin-bottom:24px}
+.video-title{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,52px);font-style:italic;color:white;font-weight:400;margin-bottom:40px;line-height:1.2}
+.play-btn{display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border:1px solid rgba(255,255,255,.3);border-radius:50%;color:white;text-decoration:none;font-size:24px;transition:background .3s,border-color .3s;margin-bottom:24px;position:relative}
+.play-btn::before{content:'';position:absolute;inset:-12px;border:1px solid rgba(255,255,255,.1);border-radius:50%}
+.play-btn:hover{background:var(--ember);border-color:var(--ember)}
+.video-duration{font-size:10px;letter-spacing:.2em;color:var(--ash);opacity:.5}
+
+/* ── 6. PRESS ── */
+.press{padding:120px 60px;background:var(--chalk)}
+.press-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:64px;background:var(--bone)}
+.press-item{background:var(--chalk);padding:52px 48px;position:relative;overflow:hidden;cursor:none;transition:background .3s}
+.press-item:hover{background:white}
+.press-logo{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--ash);margin-bottom:28px;opacity:.5}
+.press-quote{font-family:'Playfair Display',serif;font-size:clamp(18px,1.8vw,24px);font-style:italic;font-weight:400;line-height:1.55;margin-bottom:20px}
+.press-source{font-size:10px;letter-spacing:.15em;color:var(--ash);opacity:.5}
+.press-accent{position:absolute;top:24px;right:24px;font-family:'Playfair Display',serif;font-size:120px;line-height:1;color:var(--bone);pointer-events:none;font-weight:700}
+.press-item:hover .press-accent{color:rgba(200,68,10,.06)}
+
+/* ── 7. COLLECT + MEMBERS ── */
+.collect{display:grid;grid-template-columns:1fr 1fr;min-height:60vh}
+.collect-left{background:var(--ink);color:white;padding:100px 80px 80px 60px;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
+.collect-left::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(200,68,10,.15),transparent 60%);pointer-events:none}
+.collect-right{background:var(--bone);padding:100px 60px 80px 80px}
+.cl-label{font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:var(--ember);margin-bottom:24px}
+.cl-h{font-family:'Playfair Display',serif;font-size:clamp(28px,3vw,42px);font-weight:400;line-height:1.15;margin-bottom:24px}
+.cl-h em{font-style:italic}
+.collect-left .cl-h{color:white}
+.cl-p{font-size:13px;line-height:1.9;font-weight:300;margin-bottom:40px}
+.collect-left .cl-p{color:var(--ash);opacity:.75}
+.collect-right .cl-p{color:#6a6460}
+.cl-list{display:flex;flex-direction:column;gap:16px;margin-bottom:44px}
+.cl-li{display:flex;align-items:flex-start;gap:14px;font-size:13px;font-weight:300;line-height:1.6}
+.cl-li::before{content:'—';color:var(--ember);flex-shrink:0;margin-top:1px}
+.collect-left .cl-li{color:rgba(255,255,255,.6)}
+.collect-right .cl-li{color:#5a5450}
+.cl-btn{display:inline-flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;padding:16px 36px;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);transition:background .3s,color .3s}
+.cl-btn-dark{background:var(--ember);color:white}
+.cl-btn-dark:hover{background:white;color:var(--ink)}
+.cl-btn-light{background:var(--ink);color:white}
+.cl-btn-light:hover{background:var(--ember)}
+
+/* ── 8. VISIT (merged transport + access) ── */
+.visit{padding:120px 60px;background:var(--chalk);display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start}
+.visit-left h2{font-family:'Playfair Display',serif;font-size:clamp(30px,3.5vw,48px);font-weight:400;line-height:1.15;margin-bottom:48px}
+.visit-left h2 em{font-style:italic}
+.visit-info{display:flex;flex-direction:column;gap:28px;margin-bottom:56px}
+.vi-row{display:flex;gap:28px;align-items:baseline}
+.vk{font-size:8px;letter-spacing:.4em;text-transform:uppercase;color:var(--ash);width:84px;flex-shrink:0}
+.vv{font-size:14px;line-height:1.7}
+.transport-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:36px;border-top:1px solid rgba(0,0,0,.07)}
+.tr-item{display:flex;gap:10px;align-items:flex-start}
+.tr-icon{width:28px;height:28px;background:var(--ink);display:flex;align-items:center;justify-content:center;clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);flex-shrink:0}
+.tr-icon span{font-size:9px;color:white;letter-spacing:.05em}
+.tr-text{font-size:11px;line-height:1.6;color:var(--ash)}
+.access-note{margin-top:28px;padding:20px 24px;background:var(--bone);font-size:11px;line-height:1.7;color:var(--ash);clip-path:polygon(0 0,100% 0,97% 100%,3% 100%)}
+.map-shape{width:100%;aspect-ratio:1;background:var(--bone);clip-path:polygon(5% 0%,100% 2%,98% 95%,0% 100%);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.map-shape svg{width:88%;height:88%}
+
+/* ── FOOTER with newsletter absorbed ── */
+footer{background:var(--ink);padding:0;color:white}
+.footer-nl{padding:80px 60px;border-bottom:1px solid rgba(255,255,255,.07);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.fnl-left h3{font-family:'Playfair Display',serif;font-size:clamp(26px,3vw,40px);font-weight:400;line-height:1.2;margin-bottom:12px}
+.fnl-left h3 em{font-style:italic}
+.fnl-left p{font-size:13px;color:var(--ash);line-height:1.8;font-weight:300}
+.nl-form{display:flex;flex-direction:column;gap:0}
+.nl-input{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.12);color:white;font-family:'Jost',sans-serif;font-size:14px;padding:16px 0;outline:none;letter-spacing:.03em;margin-bottom:14px;transition:border-color .3s}
+.nl-input::placeholder{color:rgba(255,255,255,.2)}
+.nl-input:focus{border-color:var(--ember)}
+.nl-btn{margin-top:8px;background:var(--ember);border:none;color:white;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;padding:16px 40px;cursor:none;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);align-self:flex-start;transition:background .3s}
+.nl-btn:hover{background:white;color:var(--ink)}
+.footer-body{padding:80px 60px 40px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px}
+.f-logo{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:.2em;display:block;margin-bottom:16px}
+.f-tag{font-size:12px;color:var(--ash);line-height:1.75;max-width:280px;font-weight:300}
+.f-col h4{font-size:8px;letter-spacing:.4em;text-transform:uppercase;color:var(--ember);margin-bottom:22px}
+.f-col ul{list-style:none}
+.f-col li{margin-bottom:11px}
+.f-col a{color:white;text-decoration:none;font-size:13px;opacity:.3;transition:opacity .3s}
+.f-col a:hover{opacity:.85}
+.footer-bottom{padding:24px 60px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;font-size:10px;opacity:.2;letter-spacing:.05em}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
+.js-on .reveal{opacity:0;transform:translateY(28px)}
+.reveal.visible{opacity:1!important;transform:translateY(0)!important}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr}
+  .hero-left{clip-path:polygon(0 0,100% 0,100% 94%,0 100%);padding:120px 40px 80px}
+  .hero-right{display:none}
+  .about{grid-template-columns:1fr}
+  .about-left{border-right:none;padding:80px 40px 40px}
+  .about-right{padding:40px 40px 80px}
+  .exh-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .exh-card{clip-path:none!important;height:260px}
+  .exh-card:nth-child(1){grid-row:span 1;grid-column:span 2;height:340px}
+  .opening{grid-template-columns:1fr}
+  .open-visual{display:none}
+  .open-content{padding:80px 40px}
+  .talks-strip{padding:40px 40px 60px}
+  .talks-list{grid-template-columns:1fr 1fr}
+  .artists-grid{grid-template-columns:1fr 1fr}
+  .press-grid{grid-template-columns:1fr}
+  .collect{grid-template-columns:1fr}
+  .collect-left{clip-path:none}
+  .visit{grid-template-columns:1fr;gap:60px;padding:80px 40px}
+  .footer-nl{grid-template-columns:1fr;gap:48px;padding:60px 40px}
+  .footer-body{grid-template-columns:1fr 1fr;gap:40px;padding:60px 40px 32px}
+  .footer-bottom{padding:20px 40px;flex-direction:column;gap:8px}
+}
+@media(max-width:768px){
+  body{cursor:auto}
+  .cur,.cur-ring{display:none}
+  nav{padding:22px 24px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .exhibitions{padding:80px 24px 0}
+  .archive-strip{padding:0 24px}
+  .archive-inner{flex-direction:column}
+  .archive-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.06);padding:32px 20px}
+  .artists{padding:80px 24px 0}
+  .artists-grid{grid-template-columns:1fr}
+  .press{padding:80px 24px}
+  .collect-left,.collect-right{padding:70px 24px}
+  .talks-list{grid-template-columns:1fr}
+  .transport-row{grid-template-columns:1fr}
+  .footer-body{grid-template-columns:1fr;padding:48px 24px 28px}
+  .footer-nl{padding:48px 24px}
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a href="#" class="nav-logo">LACUNA</a>
+  <ul class="nav-links">
+    <li><a href="#exhibitions">Exhibitions</a></li>
+    <li><a href="#opening">Opening</a></li>
+    <li><a href="#artists">Artists</a></li>
+    <li><a href="#press">Press</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <div class="hamburger" id="hb"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-menu" id="mm">
+  <a href="#exhibitions" class="ml">Exhibitions</a>
+  <a href="#opening" class="ml">Opening</a>
+  <a href="#artists" class="ml">Artists</a>
+  <a href="#press" class="ml">Press</a>
+  <a href="#visit" class="ml">Visit</a>
+</div>
+
+<!-- ══ 1. HERO ══ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-bg-art"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="300" cy="400" r="280" fill="none" stroke="white" stroke-width="1"/>
+        <circle cx="300" cy="400" r="180" fill="none" stroke="white" stroke-width="0.5"/>
+        <line x1="0" y1="200" x2="600" y2="700" stroke="white" stroke-width="0.8"/>
+        <line x1="0" y1="600" x2="600" y2="100" stroke="white" stroke-width="0.5"/>
+        <rect x="100" y="150" width="400" height="600" fill="none" stroke="white" stroke-width="0.6"/>
+        <polygon points="300,100 550,700 50,700" fill="none" stroke="white" stroke-width="0.7"/>
+      </svg></div>
+    <div class="hero-eyebrow">Grand Opening · March 2026</div>
+    <h1 class="hero-h1">The Space<br>Between<br><em>Seeing</em></h1>
+    <p class="hero-meta">14 — 28 March 2026 &nbsp;·&nbsp; Chelsea, New York</p>
+    <a href="#opening" class="hero-cta">Reserve Your Place</a>
+  </div>
+  <div class="hero-right">
+    <div class="hero-right-fill"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e1_u2_ag_sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a6b9a"/><stop offset="60%" stop-color="#5ab0d0"/><stop offset="100%" stop-color="#c8e8f0"/></linearGradient><linearGradient id="e1_u3_ag_sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8c07a"/><stop offset="100%" stop-color="#c9833a"/></linearGradient></defs><rect width="800" height="600" fill="url(#e1_u2_ag_sg1)"/><ellipse cx="400" cy="680" rx="500" ry="200" fill="#0d4a6a" opacity="0.5"/><circle cx="650" cy="120" r="70" fill="#f5d06a" opacity="0.9"/><rect x="0" y="350" width="800" height="250" fill="#1a5a7a"/><rect x="0" y="340" width="800" height="30" fill="#2a7a9a" opacity="0.6"/><g fill="white" opacity="0.95"><rect x="80" y="280" width="60" height="80" rx="4"/><rect x="70" y="260" width="80" height="30" rx="20"/><rect x="160" y="300" width="50" height="60" rx="4"/><rect x="150" y="285" width="70" height="25" rx="15"/><rect x="230" y="270" width="70" height="90" rx="4"/><rect x="220" y="250" width="90" height="30" rx="20"/><rect x="320" y="290" width="55" height="70" rx="4"/><rect x="310" y="272" width="75" height="28" rx="14"/><rect x="390" y="260" width="65" height="100" rx="4"/><rect x="378" y="240" width="89" height="30" rx="20"/><rect x="470" y="285" width="50" height="75" rx="4"/><rect x="460" y="268" width="70" height="27" rx="14"/><rect x="540" y="275" width="60" height="85" rx="4"/><rect x="528" y="255" width="84" height="30" rx="20"/><rect x="620" y="295" width="55" height="65" rx="4"/><rect x="610" y="278" width="75" height="27" rx="14"/><rect x="690" y="270" width="50" height="90" rx="4"/><rect x="680" y="252" width="70" height="28" rx="20"/></g><circle cx="160" cy="290" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="310" cy="278" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="462" cy="272" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="612" cy="282" r="8" fill="#3ab8e8" opacity="0.8"/></svg></div>
+    <div class="hero-right-overlay"></div>
+    <div class="hf hf1"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="af1_u0_ag_kg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a0a1a"/><stop offset="50%" stop-color="#8a2040"/><stop offset="100%" stop-color="#e8a0b0"/></linearGradient></defs><rect width="600" height="500" fill="url(#af1_u0_ag_kg1)"/><rect x="0" y="360" width="600" height="140" fill="#1a0a0a" opacity="0.7"/><g fill="#c8506a" opacity="0.7"><circle cx="80" cy="200" r="40"/><circle cx="110" cy="180" r="35"/><circle cx="60" cy="185" r="30"/><circle cx="90" cy="160" r="28"/><circle cx="500" cy="180" r="45"/><circle cx="530" cy="160" r="38"/><circle cx="470" cy="170" r="32"/><circle cx="510" cy="145" r="30"/><circle cx="280" cy="150" r="50"/><circle cx="320" cy="130" r="42"/><circle cx="250" cy="140" r="36"/><circle cx="300" cy="110" r="30"/></g><g fill="#f0b8c8" opacity="0.5"><circle cx="95" cy="185" r="20"/><circle cx="515" cy="165" r="22"/><circle cx="295" cy="135" r="25"/></g><rect x="270" y="260" width="12" height="120" fill="#5a3020"/><rect x="318" y="260" width="12" height="120" fill="#5a3020"/><rect x="255" y="255" width="90" height="15" fill="#8a2020" rx="3"/><rect x="248" y="240" width="104" height="20" fill="#a02828" rx="3"/><rect x="240" y="220" width="120" height="25" fill="#8a2020" rx="3"/><rect x="265" y="378" width="70" height="2" fill="#c8506a" opacity="0.6"/></svg></div>
+    <div class="hf hf2"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="af2_u1_ag_mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87ceeb"/><stop offset="45%" stop-color="#20b2d4"/><stop offset="46%" stop-color="#0d8aaa"/><stop offset="100%" stop-color="#0a5a7a"/></linearGradient></defs><rect width="600" height="500" fill="url(#af2_u1_ag_mg1)"/><ellipse cx="300" cy="230" rx="280" ry="8" fill="white" opacity="0.3"/><ellipse cx="150" cy="210" rx="120" ry="5" fill="white" opacity="0.2"/><rect x="220" y="222" width="160" height="12" fill="#f5eed8" rx="4"/><rect x="250" y="210" width="100" height="14" fill="#3ab090" rx="3"/><rect x="265" y="185" width="12" height="30" fill="#8a6040"/><rect x="323" y="185" width="12" height="30" fill="#8a6040"/><rect x="258" y="155" width="84" height="32" rx="4" fill="white" opacity="0.95"/><rect x="270" y="165" width="60" height="8" rx="2" fill="#c8e8d0"/><rect x="270" y="178" width="40" height="6" rx="2" fill="#c8e8d0"/><path d="M200 215 Q220 195 240 215" fill="#d4f0e8" opacity="0.6"/><path d="M360 215 Q380 192 400 215" fill="#d4f0e8" opacity="0.6"/><ellipse cx="300" cy="380" rx="250" ry="60" fill="#0a6a8a" opacity="0.4"/><path d="M0 310 Q150 290 300 310 Q450 330 600 310 L600 500 L0 500Z" fill="#0a4a6a" opacity="0.5"/></svg></div>
+    <div class="hf hf3"></div>
+  </div>
+  <!-- Marquee merged at bottom of hero -->
+  <div class="hero-marquee">
+    <div class="mq-track">
+      <span class="mq-item">Void Studies</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">7 Artists</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Opening 14 March 2026</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Minimalism</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Conceptual Art</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Negative Space</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Chelsea, New York</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Void Studies</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">7 Artists</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Opening 14 March 2026</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Minimalism</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Conceptual Art</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Negative Space</span><span class="mq-item mq-sep">◆</span>
+      <span class="mq-item">Chelsea, New York</span><span class="mq-item mq-sep">◆</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2. ABOUT + ESSAY ══ -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <div>
+      <p class="about-label">About LACUNA</p>
+      <h2>Where absence<br>becomes <em>presence</em></h2>
+    </div>
+    <div class="about-stat-row">
+      <div><span class="stat-n">7</span><span class="stat-l">Artists</span></div>
+      <div><span class="stat-n">14</span><span class="stat-l">Days</span></div>
+      <div><span class="stat-n">1</span><span class="stat-l">Vision</span></div>
+    </div>
+  </div>
+  <div class="about-right reveal">
+    <p class="essay-pull">"The most powerful works are those that refuse to fill every corner of your attention."</p>
+    <div class="essay-body">
+      <p>LACUNA is a contemporary art gallery in Chelsea dedicated to works that exist in the tension between what is shown and what is withheld. We opened our doors to challenge a cultural moment saturated with noise — to create a space where silence is the medium.</p>
+      <p>The inaugural exhibition, <em>Void Studies</em>, brings together seven artists working across painting, sculpture, installation and performance. Each has been selected for their commitment to negative space as a primary subject — not absence as failure, but as the very condition that makes meaning possible.</p>
+      <p>The gallery's architecture mirrors this philosophy: raw plaster walls, concrete floors, windows placed to pull light across surfaces in long diagonals. The work does not fill the room. The room completes the work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 3. EXHIBITIONS + ARCHIVE ══ -->
+<section class="exhibitions" id="exhibitions">
+  <div class="sec-header reveal">
+    <h2>Current &amp; Upcoming</h2>
+    <a href="#">View All →</a>
+  </div>
+  <div class="exh-grid reveal">
+    <div class="exh-card">
+      <svg class="exh-art" style="width:100%;height:100%;display:block;" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e1_u2_ag_sg1_b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a6b9a"/><stop offset="60%" stop-color="#5ab0d0"/><stop offset="100%" stop-color="#c8e8f0"/></linearGradient><linearGradient id="e1_u3_ag_sg2_b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8c07a"/><stop offset="100%" stop-color="#c9833a"/></linearGradient></defs><rect width="800" height="600" fill="url(#e1_u2_ag_sg1_b)"/><ellipse cx="400" cy="680" rx="500" ry="200" fill="#0d4a6a" opacity="0.5"/><circle cx="650" cy="120" r="70" fill="#f5d06a" opacity="0.9"/><rect x="0" y="350" width="800" height="250" fill="#1a5a7a"/><rect x="0" y="340" width="800" height="30" fill="#2a7a9a" opacity="0.6"/><g fill="white" opacity="0.95"><rect x="80" y="280" width="60" height="80" rx="4"/><rect x="70" y="260" width="80" height="30" rx="20"/><rect x="160" y="300" width="50" height="60" rx="4"/><rect x="150" y="285" width="70" height="25" rx="15"/><rect x="230" y="270" width="70" height="90" rx="4"/><rect x="220" y="250" width="90" height="30" rx="20"/><rect x="320" y="290" width="55" height="70" rx="4"/><rect x="310" y="272" width="75" height="28" rx="14"/><rect x="390" y="260" width="65" height="100" rx="4"/><rect x="378" y="240" width="89" height="30" rx="20"/><rect x="470" y="285" width="50" height="75" rx="4"/><rect x="460" y="268" width="70" height="27" rx="14"/><rect x="540" y="275" width="60" height="85" rx="4"/><rect x="528" y="255" width="84" height="30" rx="20"/><rect x="620" y="295" width="55" height="65" rx="4"/><rect x="610" y="278" width="75" height="27" rx="14"/><rect x="690" y="270" width="50" height="90" rx="4"/><rect x="680" y="252" width="70" height="28" rx="20"/></g><circle cx="160" cy="290" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="310" cy="278" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="462" cy="272" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="612" cy="282" r="8" fill="#3ab8e8" opacity="0.8"/></svg>
+      <div class="exh-info">
+        <div class="exh-tag">Opening Exhibition</div>
+        <div class="exh-name">Void Studies</div>
+        <div>Group Exhibition · 7 Artists</div>
+        <div class="exh-artist">14 Mar — 28 Mar 2026</div>
+      </div>
+    </div>
+    <div class="exh-card">
+      <svg class="exh-art" style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e2_u4_ag_kg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a0a1a"/><stop offset="50%" stop-color="#8a2040"/><stop offset="100%" stop-color="#e8a0b0"/></linearGradient></defs><rect width="600" height="500" fill="url(#e2_u4_ag_kg1)"/><rect x="0" y="360" width="600" height="140" fill="#1a0a0a" opacity="0.7"/><g fill="#c8506a" opacity="0.7"><circle cx="80" cy="200" r="40"/><circle cx="110" cy="180" r="35"/><circle cx="60" cy="185" r="30"/><circle cx="90" cy="160" r="28"/><circle cx="500" cy="180" r="45"/><circle cx="530" cy="160" r="38"/><circle cx="470" cy="170" r="32"/><circle cx="510" cy="145" r="30"/><circle cx="280" cy="150" r="50"/><circle cx="320" cy="130" r="42"/><circle cx="250" cy="140" r="36"/><circle cx="300" cy="110" r="30"/></g><g fill="#f0b8c8" opacity="0.5"><circle cx="95" cy="185" r="20"/><circle cx="515" cy="165" r="22"/><circle cx="295" cy="135" r="25"/></g><rect x="270" y="260" width="12" height="120" fill="#5a3020"/><rect x="318" y="260" width="12" height="120" fill="#5a3020"/><rect x="255" y="255" width="90" height="15" fill="#8a2020" rx="3"/><rect x="248" y="240" width="104" height="20" fill="#a02828" rx="3"/><rect x="240" y="220" width="120" height="25" fill="#8a2020" rx="3"/><rect x="265" y="378" width="70" height="2" fill="#c8506a" opacity="0.6"/></svg>
+      <div class="exh-info">
+        <div class="exh-tag">Solo Exhibition</div>
+        <div class="exh-name">Residual Light</div>
+        <div class="exh-artist">Elena Voss</div>
+      </div>
+    </div>
+    <div class="exh-card">
+      <svg class="exh-art" style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e3_u5_ag_mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87ceeb"/><stop offset="45%" stop-color="#20b2d4"/><stop offset="46%" stop-color="#0d8aaa"/><stop offset="100%" stop-color="#0a5a7a"/></linearGradient></defs><rect width="600" height="500" fill="url(#e3_u5_ag_mg1)"/><ellipse cx="300" cy="230" rx="280" ry="8" fill="white" opacity="0.3"/><ellipse cx="150" cy="210" rx="120" ry="5" fill="white" opacity="0.2"/><rect x="220" y="222" width="160" height="12" fill="#f5eed8" rx="4"/><rect x="250" y="210" width="100" height="14" fill="#3ab090" rx="3"/><rect x="265" y="185" width="12" height="30" fill="#8a6040"/><rect x="323" y="185" width="12" height="30" fill="#8a6040"/><rect x="258" y="155" width="84" height="32" rx="4" fill="white" opacity="0.95"/><rect x="270" y="165" width="60" height="8" rx="2" fill="#c8e8d0"/><rect x="270" y="178" width="40" height="6" rx="2" fill="#c8e8d0"/><path d="M200 215 Q220 195 240 215" fill="#d4f0e8" opacity="0.6"/><path d="M360 215 Q380 192 400 215" fill="#d4f0e8" opacity="0.6"/><ellipse cx="300" cy="380" rx="250" ry="60" fill="#0a6a8a" opacity="0.4"/><path d="M0 310 Q150 290 300 310 Q450 330 600 310 L600 500 L0 500Z" fill="#0a4a6a" opacity="0.5"/></svg>
+      <div class="exh-info">
+        <div class="exh-tag">New Acquisition</div>
+        <div class="exh-name">Emergence</div>
+        <div class="exh-artist">Kai Namura</div>
+      </div>
+    </div>
+    <div class="exh-card">
+      <svg class="exh-art" style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e4_u6_ag_mog1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8501a"/><stop offset="50%" stop-color="#e8902a"/><stop offset="100%" stop-color="#f5c060"/></linearGradient></defs><rect width="600" height="500" fill="url(#e4_u6_ag_mog1)"/><circle cx="500" cy="80" r="55" fill="#f5d060" opacity="0.9"/><path d="M0 280 Q100 240 200 270 Q300 300 400 260 Q500 220 600 250 L600 500 L0 500Z" fill="#8a3a10" opacity="0.8"/><path d="M0 310 Q150 290 300 310 Q450 330 600 310 L600 500 L0 500Z" fill="#6a2a08"/><g fill="#c8701a" opacity="0.6"><ellipse cx="80" cy="280" rx="60" ry="30"/><ellipse cx="250" cy="265" rx="80" ry="35"/><ellipse cx="450" cy="272" rx="70" ry="28"/><ellipse cx="580" cy="280" rx="50" ry="22"/></g><rect x="260" y="180" width="80" height="110" fill="#c86820" rx="2"/><polygon points="260,180 300,140 340,180" fill="#a84a10"/><rect x="280" y="230" width="40" height="60" fill="#8a3a08" rx="1"/><rect x="240" y="200" width="25" height="35" fill="#a85010" rx="1"/><rect x="335" y="200" width="25" height="35" fill="#a85010" rx="1"/><circle cx="300" cy="162" r="6" fill="#f5c040"/></svg>
+      <div class="exh-info">
+        <div class="exh-tag">Performance Works</div>
+        <div class="exh-name">Interval</div>
+        <div class="exh-artist">Mara Klein</div>
+      </div>
+    </div>
+    <div class="exh-card">
+      <svg class="exh-art" style="width:100%;height:100%;display:block;" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="e5_u7_ag_ji1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#050a1a"/><stop offset="50%" stop-color="#0d1a3a"/><stop offset="100%" stop-color="#1a3a2a"/></linearGradient></defs><rect width="600" height="450" fill="url(#e5_u7_ag_ji1)"/><g opacity="0.85"><path d="M180,80 Q200,20 220,80 Q240,140 260,60 Q280,0 300,70 Q320,140 340,50 Q360,0 380,80 Q400,150 420,60" stroke="#50e8a0" stroke-width="3" fill="none" opacity="0.9"/><path d="M180,80 Q200,20 220,80 Q240,140 260,60 Q280,0 300,70 Q320,140 340,50 Q360,0 380,80 Q400,150 420,60" stroke="#80f0c0" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M100,120 Q140,50 180,130 Q220,200 260,100 Q300,20 340,110 Q380,190 420,90 Q460,10 500,120" stroke="#40d890" stroke-width="2" fill="none" opacity="0.6"/></g><polygon points="0,320 80,240 150,290 230,210 310,270 390,190 470,250 550,200 600,260 600,450 0,450" fill="#0a1a10"/><polygon points="80,240 150,290 230,210 310,270 390,190 470,250 550,200 600,260 600,320 550,300 470,330 390,280 310,340 230,290 150,360 80,320 0,350 0,320" fill="white" opacity="0.7"/><rect x="0" y="380" width="600" height="70" fill="#0a1a0a"/><ellipse cx="300" cy="385" rx="200" ry="20" fill="#0d2a1a"/></svg>
+      <div class="exh-info">
+        <div class="exh-tag">Photography</div>
+        <div class="exh-name">Silent Grid</div>
+        <div class="exh-artist">Olaf Straus</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Archive strip flows directly below grid -->
+<div class="archive-strip reveal">
+  <div class="archive-inner">
+    <div class="archive-item">
+      <div class="arc-year">2025</div>
+      <div class="arc-title">The Periphery</div>
+      <div class="arc-artist">Group · 5 Artists</div>
+    </div>
+    <div class="archive-item">
+      <div class="arc-year">2025</div>
+      <div class="arc-title">After the Object</div>
+      <div class="arc-artist">Hana Mori</div>
+    </div>
+    <div class="archive-item">
+      <div class="arc-year">2024</div>
+      <div class="arc-title">Threshold Studies</div>
+      <div class="arc-artist">Luca Ferri &amp; Studio</div>
+    </div>
+    <div class="archive-item">
+      <div class="arc-year">2024</div>
+      <div class="arc-title">Ground Conditions</div>
+      <div class="arc-artist">Group · 9 Artists</div>
+    </div>
+    <div class="archive-item">
+      <div class="arc-year">2023</div>
+      <div class="arc-title">The Long Duration</div>
+      <div class="arc-artist">Petra Wolf</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 4. OPENING EVENT + ARTIST TALKS ══ -->
+<section class="opening" id="opening">
+  <div class="open-big-num">14</div>
+  <div class="open-visual">
+    <div class="open-frame"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="op_u8_ag_mog1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8501a"/><stop offset="50%" stop-color="#e8902a"/><stop offset="100%" stop-color="#f5c060"/></linearGradient></defs><rect width="600" height="500" fill="url(#op_u8_ag_mog1)"/><circle cx="500" cy="80" r="55" fill="#f5d060" opacity="0.9"/><path d="M0 280 Q100 240 200 270 Q300 300 400 260 Q500 220 600 250 L600 500 L0 500Z" fill="#8a3a10" opacity="0.8"/><path d="M0 310 Q150 290 300 310 Q450 330 600 310 L600 500 L0 500Z" fill="#6a2a08"/><g fill="#c8701a" opacity="0.6"><ellipse cx="80" cy="280" rx="60" ry="30"/><ellipse cx="250" cy="265" rx="80" ry="35"/><ellipse cx="450" cy="272" rx="70" ry="28"/><ellipse cx="580" cy="280" rx="50" ry="22"/></g><rect x="260" y="180" width="80" height="110" fill="#c86820" rx="2"/><polygon points="260,180 300,140 340,180" fill="#a84a10"/><rect x="280" y="230" width="40" height="60" fill="#8a3a08" rx="1"/><rect x="240" y="200" width="25" height="35" fill="#a85010" rx="1"/><rect x="335" y="200" width="25" height="35" fill="#a85010" rx="1"/><circle cx="300" cy="162" r="6" fill="#f5c040"/></svg></div>
+  </div>
+  <div class="open-content">
+    <div class="open-label">Grand Opening</div>
+    <h2 class="open-title">Void Studies:<br><em>The Opening</em></h2>
+    <p class="open-sub">An evening of art, conversation, and space</p>
+    <div class="open-details">
+      <div class="detail"><span class="dk">Date</span><span class="dv">Friday, 14 March 2026</span></div>
+      <div class="detail"><span class="dk">Time</span><span class="dv">7:00 — 11:00 PM</span></div>
+      <div class="detail"><span class="dk">Location</span><span class="dv">LACUNA Gallery<br>221 West 26th St, Chelsea</span></div>
+      <div class="detail"><span class="dk">Dress</span><span class="dv">Smart casual</span></div>
+      <div class="detail"><span class="dk">Admission</span><span class="dv">By invitation · Free</span></div>
+    </div>
+    <a href="#" class="rsvp">RSVP for Opening Night</a>
+  </div>
+  <!-- Talks merged inside opening section -->
+  <div class="talks-strip reveal">
+    <p class="talks-label">Artist Talks &amp; Events</p>
+    <div class="talks-list">
+      <div class="talk">
+        <div class="talk-date">Sat 15 Mar · 3pm</div>
+        <div class="talk-title">In Conversation: Elena Voss</div>
+        <div class="talk-who">With curator Adeline Park</div>
+      </div>
+      <div class="talk">
+        <div class="talk-date">Wed 19 Mar · 6pm</div>
+        <div class="talk-title">Panel: The Ethics of Emptiness</div>
+        <div class="talk-who">Namura · Klein · Straus</div>
+      </div>
+      <div class="talk">
+        <div class="talk-date">Sat 22 Mar · 2pm</div>
+        <div class="talk-title">Guided Walkthrough</div>
+        <div class="talk-who">Chief Curator, LACUNA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 5. ARTISTS ══ -->
+<section class="artists" id="artists">
+  <div class="sec-header reveal">
+    <h2>The Artists</h2>
+    <a href="#">Full Profiles →</a>
+  </div>
+  <div class="artists-grid reveal">
+    <div class="artist-card">
+      <div class="ap"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p1_u9_ag_jm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5bc8e8"/><stop offset="48%" stop-color="#20a8c8"/><stop offset="49%" stop-color="#0d8aaa"/><stop offset="100%" stop-color="#0a5a7a"/></linearGradient></defs><rect width="800" height="600" fill="url(#p1_u9_ag_jm1)"/><rect x="0" y="270" width="800" height="12" fill="white" opacity="0.15"/><rect x="280" y="258" width="240" height="18" fill="#f5eed0" rx="5"/><rect x="320" y="238" width="160" height="22" fill="#3ab890" rx="4"/><rect x="340" y="195" width="16" height="48" fill="#8a6040"/><rect x="444" y="195" width="16" height="48" fill="#8a6040"/><rect x="330" y="158" width="140" height="40" rx="5" fill="white" opacity="0.95"/><rect x="348" y="170" width="104" height="10" rx="3" fill="#b8e0c8"/><rect x="348" y="186" width="70" height="8" rx="3" fill="#b8e0c8"/><path d="M260 258 Q280 235 310 258" fill="#c0e8d8" opacity="0.7"/><path d="M490 258 Q520 230 545 258" fill="#c0e8d8" opacity="0.7"/><path d="M0,360 Q200,330 400,360 Q600,390 800,360 L800,600 L0,600Z" fill="#0a4a6a" opacity="0.6"/><circle cx="120" cy="80" r="12" fill="white" opacity="0.4"/><circle cx="200" cy="50" r="20" fill="white" opacity="0.3"/><circle cx="160" cy="65" r="15" fill="white" opacity="0.35"/></svg></div>
+      <div class="artist-name">Elena Voss</div>
+      <div class="artist-med">Light &amp; Installation</div>
+      <p class="artist-bio">Berlin-based artist working at the intersection of architecture and immersive light. Her works dissolve the boundary between room and object.</p>
+    </div>
+    <div class="artist-card">
+      <div class="ap"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p2_u10_ag_jj1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a0510"/><stop offset="60%" stop-color="#7a1530"/><stop offset="100%" stop-color="#e89090"/></linearGradient></defs><rect width="600" height="450" fill="url(#p2_u10_ag_jj1)"/><g fill="#d06080" opacity="0.65"><circle cx="60" cy="160" r="38"/><circle cx="95" cy="140" r="32"/><circle cx="40" cy="148" r="26"/><circle cx="75" cy="118" r="24"/><circle cx="480" cy="140" r="42"/><circle cx="515" cy="120" r="36"/><circle cx="455" cy="130" r="30"/><circle cx="495" cy="100" r="28"/><circle cx="270" cy="110" r="48"/><circle cx="310" cy="88" r="40"/><circle cx="238" cy="100" r="34"/><circle cx="285" cy="70" r="28"/></g><g fill="#f0a0b8" opacity="0.4"><circle cx="80" cy="145" r="18"/><circle cx="495" cy="125" r="20"/><circle cx="288" cy="92" r="22"/></g><rect x="260" y="230" width="14" height="130" fill="#4a2818"/><rect x="326" y="230" width="14" height="130" fill="#4a2818"/><rect x="244" y="224" width="112" height="16" fill="#8a1818" rx="3"/><rect x="236" y="206" width="128" height="22" fill="#a82020" rx="3"/><rect x="226" y="184" width="148" height="26" fill="#8a1818" rx="3"/><rect x="268" y="358" width="64" height="2" fill="#d06080" opacity="0.5"/></svg></div>
+      <div class="artist-name">Kai Namura</div>
+      <div class="artist-med">Sculpture &amp; Form</div>
+      <p class="artist-bio">Tokyo and New York. Monumental geometric forms cast in oxidised steel that force the viewer to navigate around rather than simply observe.</p>
+    </div>
+    <div class="artist-card">
+      <div class="ap"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p3_u11_ag_ji1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#050a1a"/><stop offset="50%" stop-color="#0d1a3a"/><stop offset="100%" stop-color="#1a3a2a"/></linearGradient></defs><rect width="600" height="450" fill="url(#p3_u11_ag_ji1)"/><g opacity="0.85"><path d="M180,80 Q200,20 220,80 Q240,140 260,60 Q280,0 300,70 Q320,140 340,50 Q360,0 380,80 Q400,150 420,60" stroke="#50e8a0" stroke-width="3" fill="none" opacity="0.9"/><path d="M180,80 Q200,20 220,80 Q240,140 260,60 Q280,0 300,70 Q320,140 340,50 Q360,0 380,80 Q400,150 420,60" stroke="#80f0c0" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M100,120 Q140,50 180,130 Q220,200 260,100 Q300,20 340,110 Q380,190 420,90 Q460,10 500,120" stroke="#40d890" stroke-width="2" fill="none" opacity="0.6"/></g><polygon points="0,320 80,240 150,290 230,210 310,270 390,190 470,250 550,200 600,260 600,450 0,450" fill="#0a1a10"/><polygon points="80,240 150,290 230,210 310,270 390,190 470,250 550,200 600,260 600,320 550,300 470,330 390,280 310,340 230,290 150,360 80,320 0,350 0,320" fill="white" opacity="0.7"/><rect x="0" y="380" width="600" height="70" fill="#0a1a0a"/><ellipse cx="300" cy="385" rx="200" ry="20" fill="#0d2a1a"/></svg></div>
+      <div class="artist-name">Mara Klein</div>
+      <div class="artist-med">Performance &amp; Video</div>
+      <p class="artist-bio">Durational performances that investigate stillness and the body in institutional space. Often lasting six to twelve hours without interruption.</p>
+    </div>
+    <div class="artist-card">
+      <div class="ap"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p4_u12_ag_sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a6b9a"/><stop offset="60%" stop-color="#5ab0d0"/><stop offset="100%" stop-color="#c8e8f0"/></linearGradient><linearGradient id="p4_u13_ag_sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8c07a"/><stop offset="100%" stop-color="#c9833a"/></linearGradient></defs><rect width="800" height="600" fill="url(#p4_u12_ag_sg1)"/><ellipse cx="400" cy="680" rx="500" ry="200" fill="#0d4a6a" opacity="0.5"/><circle cx="650" cy="120" r="70" fill="#f5d06a" opacity="0.9"/><rect x="0" y="350" width="800" height="250" fill="#1a5a7a"/><rect x="0" y="340" width="800" height="30" fill="#2a7a9a" opacity="0.6"/><g fill="white" opacity="0.95"><rect x="80" y="280" width="60" height="80" rx="4"/><rect x="70" y="260" width="80" height="30" rx="20"/><rect x="160" y="300" width="50" height="60" rx="4"/><rect x="150" y="285" width="70" height="25" rx="15"/><rect x="230" y="270" width="70" height="90" rx="4"/><rect x="220" y="250" width="90" height="30" rx="20"/><rect x="320" y="290" width="55" height="70" rx="4"/><rect x="310" y="272" width="75" height="28" rx="14"/><rect x="390" y="260" width="65" height="100" rx="4"/><rect x="378" y="240" width="89" height="30" rx="20"/><rect x="470" y="285" width="50" height="75" rx="4"/><rect x="460" y="268" width="70" height="27" rx="14"/><rect x="540" y="275" width="60" height="85" rx="4"/><rect x="528" y="255" width="84" height="30" rx="20"/><rect x="620" y="295" width="55" height="65" rx="4"/><rect x="610" y="278" width="75" height="27" rx="14"/><rect x="690" y="270" width="50" height="90" rx="4"/><rect x="680" y="252" width="70" height="28" rx="20"/></g><circle cx="160" cy="290" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="310" cy="278" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="462" cy="272" r="8" fill="#3ab8e8" opacity="0.8"/><circle cx="612" cy="282" r="8" fill="#3ab8e8" opacity="0.8"/></svg></div>
+      <div class="artist-name">Olaf Straus</div>
+      <div class="artist-med">Photography &amp; Print</div>
+      <p class="artist-bio">Large-format photography that strips architecture to elemental geometry. Works are printed on uncoated stock and left unmounted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Video break between artists and press -->
+<div class="video-break reveal">
+  <div class="video-bg"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pat_g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3a5a"/><stop offset="55%" stop-color="#6a9ab8"/><stop offset="100%" stop-color="#a8c8d8"/></linearGradient></defs><rect width="600" height="500" fill="url(#pat_g1)"/><polygon points="0,320 80,180 160,260 220,140 300,220 370,100 440,200 520,150 600,240 600,500 0,500" fill="#2a5a3a"/><polygon points="220,140 300,220 370,100 440,200 520,150 600,240 600,320 520,280 440,300 370,200 300,300 220,240 160,320 80,280 0,340 0,320" fill="white" opacity="0.75"/><rect x="0" y="380" width="600" height="120" fill="#1a4a6a" opacity="0.6"/></svg></div>
+  <div class="video-content">
+    <p class="video-label">Short Film · 2026</p>
+    <h3 class="video-title">"The Space Between —<br>A Film About LACUNA"</h3>
+    <a href="#" class="play-btn">▶</a>
+    <p class="video-duration">18:42 min</p>
+  </div>
+</div>
+
+<!-- ══ 6. PRESS ══ -->
+<section class="press" id="press">
+  <div class="sec-header reveal">
+    <h2>Press &amp; Reviews</h2>
+    <a href="#">All Coverage →</a>
+  </div>
+  <div class="press-grid reveal">
+    <div class="press-item">
+      <div class="press-accent">"</div>
+      <div class="press-logo">Artforum</div>
+      <p class="press-quote">A gallery that understands restraint not as a limitation but as a radical position. LACUNA arrives at exactly the right moment.</p>
+      <p class="press-source">— Artforum, February 2026</p>
+    </div>
+    <div class="press-item">
+      <div class="press-accent">"</div>
+      <div class="press-logo">The New York Times</div>
+      <p class="press-quote">The most anticipated opening in Chelsea this season. The architecture alone is worth the visit — the art makes it essential.</p>
+      <p class="press-source">— The New York Times, March 2026</p>
+    </div>
+    <div class="press-item">
+      <div class="press-accent">"</div>
+      <div class="press-logo">Frieze</div>
+      <p class="press-quote">Voss and Namura together in one room is something you don't forget. LACUNA has curated a dialogue that crackles with tension.</p>
+      <p class="press-source">— Frieze Magazine, March 2026</p>
+    </div>
+    <div class="press-item">
+      <div class="press-accent">"</div>
+      <div class="press-logo">Apollo Magazine</div>
+      <p class="press-quote">A programme that takes risks without performing them. Every choice here is considered, and the effect is quietly devastating.</p>
+      <p class="press-source">— Apollo Magazine, March 2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 7. COLLECT + MEMBERS ══ -->
+<section class="collect" id="collect">
+  <div class="collect-left reveal">
+    <p class="cl-label">Collector Services</p>
+    <h2 class="cl-h">Acquire<br><em>with confidence</em></h2>
+    <p class="cl-p">We work closely with collectors at every level — from first acquisitions to significant institutional purchases. Our team provides full provenance documentation, condition reports, and long-term collection advisory.</p>
+    <div class="cl-list">
+      <div class="cl-li">Private viewings by appointment</div>
+      <div class="cl-li">Full provenance &amp; condition reports</div>
+      <div class="cl-li">Artist studio introductions</div>
+      <div class="cl-li">International shipping &amp; installation</div>
+    </div>
+    <a href="#" class="cl-btn cl-btn-dark">Enquire to Collect</a>
+  </div>
+  <div class="collect-right reveal">
+    <p class="cl-label">Members Club</p>
+    <h2 class="cl-h">The inner<br><em>circle</em></h2>
+    <p class="cl-p">LACUNA Members receive early access to openings, invitations to private studio visits, priority placement on acquisition waitlists, and an annual signed edition by a gallery artist.</p>
+    <div class="cl-list">
+      <div class="cl-li">Early access to all openings</div>
+      <div class="cl-li">Private artist studio visits</div>
+      <div class="cl-li">Annual signed limited edition</div>
+      <div class="cl-li">Quarterly curator-led tours</div>
+    </div>
+    <a href="#" class="cl-btn cl-btn-light">Apply for Membership</a>
+  </div>
+</section>
+
+<!-- ══ 8. VISIT ══ -->
+<section class="visit" id="visit">
+  <div class="visit-left reveal">
+    <h2>Plan your<br><em>visit</em></h2>
+    <div class="visit-info">
+      <div class="vi-row"><span class="vk">Address</span><span class="vv">221 West 26th Street<br>Chelsea, New York 10001</span></div>
+      <div class="vi-row"><span class="vk">Hours</span><span class="vv">Tue – Sat &nbsp;10am – 7pm<br>Sunday &nbsp;12pm – 5pm<br><em style="opacity:.5;font-size:11px">Closed Monday</em></span></div>
+      <div class="vi-row"><span class="vk">Admission</span><span class="vv">Free · Suggested donation $10</span></div>
+      <div class="vi-row"><span class="vk">Contact</span><span class="vv"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1b72757d745b777a786e757a7c7a77777e696235787476">[email&#160;protected]</a><br>+1 212 000 0000</span></div>
+    </div>
+    <div class="transport-row">
+      <div class="tr-item">
+        <div class="tr-icon"><span>M</span></div>
+        <span class="tr-text">1/C/E to 23rd St<br>A/C/E to 28th St</span>
+      </div>
+      <div class="tr-item">
+        <div class="tr-icon"><span>B</span></div>
+        <span class="tr-text">M23 crosstown bus<br>stops on 26th St</span>
+      </div>
+      <div class="tr-item">
+        <div class="tr-icon"><span>P</span></div>
+        <span class="tr-text">Parking on West 25th<br>and 10th Avenue</span>
+      </div>
+      <div class="tr-item">
+        <div class="tr-icon"><span>♿</span></div>
+        <span class="tr-text">Fully accessible<br>Ground floor only</span>
+      </div>
+    </div>
+    <div class="access-note">Wheelchair access via main entrance · Audio guides available at reception · BSL interpretation available for booked group visits. Large print materials on request.</div>
+  </div>
+  <div class="visit-right reveal">
+    <div class="map-shape"><svg style="width:100%;height:100%;display:block;" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Abstract map grid -->
+        <line x1="0" y1="60" x2="300" y2="60" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="0" y1="120" x2="300" y2="120" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="0" y1="180" x2="300" y2="180" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="0" y1="240" x2="300" y2="240" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="60" y1="0" x2="60" y2="300" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="120" y1="0" x2="120" y2="300" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="180" y1="0" x2="180" y2="300" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <line x1="240" y1="0" x2="240" y2="300" stroke="#0a0a0a" stroke-width=".8" opacity=".2"/>
+        <!-- streets -->
+        <rect x="0" y="113" width="300" height="14" fill="#0a0a0a" opacity=".06"/>
+        <rect x="0" y="173" width="300" height="14" fill="#0a0a0a" opacity=".06"/>
+        <rect x="113" y="0" width="14" height="300" fill="#0a0a0a" opacity=".06"/>
+        <rect x="173" y="0" width="14" height="300" fill="#0a0a0a" opacity=".06"/>
+        <!-- building blocks -->
+        <rect x="20" y="20" width="80" height="80" fill="#0a0a0a" opacity=".05"/>
+        <rect x="200" y="20" width="80" height="80" fill="#0a0a0a" opacity=".05"/>
+        <rect x="20" y="200" width="80" height="80" fill="#0a0a0a" opacity=".05"/>
+        <rect x="200" y="200" width="80" height="80" fill="#0a0a0a" opacity=".05"/>
+        <!-- pin location -->
+        <circle cx="150" cy="150" r="16" fill="#c8440a" opacity=".2"/>
+        <circle cx="150" cy="150" r="6" fill="#c8440a"/>
+        <line x1="150" y1="150" x2="150" y2="80" stroke="#c8440a" stroke-width=".8" stroke-dasharray="3,3" opacity=".4"/>
+      </svg></div>
+  </div>
+</section>
+
+<!-- ══ FOOTER + NEWSLETTER ══ -->
+<footer>
+  <div class="footer-nl">
+    <div class="fnl-left reveal">
+      <h3>Stay close<br>to the <em>work</em></h3>
+      <p>Exhibition announcements, artist talks, and invitations to private viewings — delivered quietly to your inbox.</p>
+    </div>
+    <div class="nl-form reveal">
+      <input class="nl-input" type="text" placeholder="Your name">
+      <input class="nl-input" type="email" placeholder="Your email address">
+      <button class="nl-btn">Subscribe</button>
+    </div>
+  </div>
+  <div class="footer-body">
+    <div>
+      <span class="f-logo">LACUNA</span>
+      <p class="f-tag">A contemporary art gallery in Chelsea, New York. Dedicated to works that explore the space between perception and absence.</p>
+    </div>
+    <div class="f-col">
+      <h4>Gallery</h4>
+      <ul>
+        <li><a href="#">Exhibitions</a></li>
+        <li><a href="#">Artists</a></li>
+        <li><a href="#">Publications</a></li>
+        <li><a href="#">Art Fairs</a></li>
+        <li><a href="#">Archive</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Visit</h4>
+      <ul>
+        <li><a href="#">Plan Your Visit</a></li>
+        <li><a href="#">Accessibility</a></li>
+        <li><a href="#">Education</a></li>
+        <li><a href="#">Groups</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Collect</a></li>
+        <li><a href="#">Members Club</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 LACUNA Gallery. All rights reserved.</span>
+    <span>Privacy · Accessibility · Terms</span>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Cursor
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.exh-card,.artist-card,.press-item,.archive-item,.talk').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';ring.style.width='56px';ring.style.height='56px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='36px';ring.style.height='36px'});
+});
+// Mobile menu
+const hb=document.getElementById('hb'),mm=document.getElementById('mm');
+hb.addEventListener('click',()=>{hb.classList.toggle('open');mm.classList.toggle('open');document.body.style.overflow=mm.classList.contains('open')?'hidden':''});
+document.querySelectorAll('.ml').forEach(l=>l.addEventListener('click',()=>{hb.classList.remove('open');mm.classList.remove('open');document.body.style.overflow=''}));
+// Scroll reveal
+document.body.classList.add('js-on');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:0.05});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
